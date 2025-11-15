@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management </title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <!-- Load Heroicons for icons -->
+    <script type_once="module" src="https://cdn.jsdelivr.net/npm/heroicons@2.1.3/24/outline/index.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+        }
+        /* Hide pages by default */
+        .page {
+            display: none;
+        }
+        /* Show the active page */
+        .page.active {
+            display: block;
+        }
+        /* Style for modals (pop-ups) */
+        .modal {
+            display: none;
+        }
+        .modal.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ===== NAVIGATION BAR ===== -->
+    <nav id="navbar" class="bg-indigo-600 text-white shadow-lg hidden">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-4">
+                    <!-- Logo -->
+                    <div>
+                        <a href="#" class="flex items-center py-5 px-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                            </svg>
+                            <span class="font-bold">Hospital Management</span>
+                        </a>
+                    </div>
+                    <!-- Primary Nav -->
+                    <div class="hidden md:flex items-center space-x-1">
+                        <a href="#" class="nav-link py-5 px-3 hover:bg-indigo-700 rounded" data-page="page-patients">Patients</a>
+                        <a href="#" class="nav-link py-5 px-3 hover:bg-indigo-700 rounded" data-page="page-appointments">Appointments</a>
+                        <a href="#" class="nav-link py-5 px-3 hover:bg-indigo-700 rounded" data-page="page-billing">Billing</a>
+                        <a href="#" class="nav-link py-5 px-3 hover:bg-indigo-700 rounded" data-page="page-staff">doctors</a>
+                    </div>
+                </div>
+                <!-- Secondary Nav -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <span id="user-email" class="py-5 px-3 text-sm text-indigo-200"></span>
+                    <a href="#" id="logout-button" class="py-2 px-3 bg-indigo-700 hover:bg-indigo-800 rounded shadow transition duration-300">Logout</a>
+                </div>
+                <!-- Mobile button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="mobile-menu-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="mobile-menu hidden md:hidden">
+            <a href="#" class="nav-link block py-2 px-4 text-sm hover:bg-indigo-700" data-page="page-patients">Patients</a>
+            <a href="#" class="nav-link block py-2 px-4 text-sm hover:bg-indigo-700" data-page="page-appointments">Appointments</a>
+            <a href="#" class="nav-link block py-2 px-4 text-sm hover:bg-indigo-700" data-page="page-billing">Billing</a>
+            <a href="#" class="nav-link block py-2 px-4 text-sm hover:bg-indigo-700" data-page="page-staff">Doctors</a>
+            <a href="#" id="logout-button-mobile" class="block py-2 px-4 text-sm hover:bg-indigo-700">Logout</a>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT AREA ===== -->
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- ===== PAGE 1: LOGIN (Default) ===== -->
+        <div id="page-login" class="page active">
+            <div class="bg-white p-8 rounded-lg shadow-lg max-w-md mx-auto mt-12">
+                <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Doctor Login</h2>
+                <form id="login-form">
+                    <div id="login-error" class="text-red-500 text-sm mb-4 hidden"></div>
+                    <div class="mb-4">
+                        <label for="login-email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="login-email" required
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div class="mb-6">
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="login-password" required
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <button type="submit"
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Login
+                    </button>
+                </form>
+                <p class="text-center text-sm text-gray-600 mt-4">
+                    Need an account? <a href="#" class="nav-link font-medium text-indigo-600 hover:text-indigo-500" data-page="page-register">Register here</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- ===== PAGE 2: REGISTER ===== -->
+        <div id="page-register" class="page">
+             <div class="bg-white p-8 rounded-lg shadow-lg max-w-md mx-auto mt-12">
+                <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Register Doctor (Public)</h2>
+                <form id="register-form">
+                    <div id="register-message" class="text-green-500 text-sm mb-4 hidden"></div>
+                    <div id="register-error" class="text-red-500 text-sm mb-4 hidden"></div>
+                    <div class="mb-4">
+                        <label for="register-email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="register-email" required
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div class="mb-6">
+                        <label for="register-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="register-password" required
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <button type="submit"
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Register
+                    </button>
+                </form>
+                <p class="text-center text-sm text-gray-600 mt-4">
+                    Already have an account? <a href="#" class="nav-link font-medium text-indigo-600 hover:text-indigo-500" data-page="page-login">Login here</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- ===== PAGE 3: PATIENTS ===== -->
+        <div id="page-patients" class="page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Patient Management</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Add New Patient Form -->
+                <div class="md:col-span-1">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Add New Patient</h3>
+                        <form id="add-patient-form">
+                            <div id="patient-error" class="text-red-500 text-sm mb-4 hidden"></div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="patient-firstName" class="block text-sm font-medium text-gray-700">First Name</label>
+                                    <input type="text" id="patient-firstName" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="patient-lastName" class="block text-sm font-medium text-gray-700">Last Name</label>
+                                    <input type="text" id="patient-lastName" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="patient-dob" class="block text-sm font-medium text-gray-700">Date of Birth</label>
+                                    <input type="date" id="patient-dob" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="patient-gender" class="block text-sm font-medium text-gray-700">Gender</label>
+                                    <select id="patient-gender" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="patient-phone" class="block text-sm font-medium text-gray-700">Contact Phone</label>
+                                    <input type="tel" id="patient-phone" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <button type="submit"
+                                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    Add Patient
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <!-- Patient List -->
+                <div class="md:col-span-2">
+                    <div class="bg-white rounded-lg shadow-lg">
+                        <div id="patient-list-container" class="overflow-x-auto">
+                            <p id="patient-list-loading" class="text-gray-500 p-6">Loading patients...</p>
+                            <!-- Patient table will be built by JS here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PAGE 4: APPOINTMENTS ===== -->
+        <div id="page-appointments" class="page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Appointment Scheduler</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Book Appointment Form -->
+                <div class="md:col-span-1">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Book Appointment</h3>
+                        <form id="book-appointment-form">
+                            <div id="appointment-error" class="text-red-500 text-sm mb-4 hidden"></div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="appt-patient" class="block text-sm font-medium text-gray-700">Patient</label>
+                                    <select id="appt-patient" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">Select a patient...</option>
+                                        <!-- Patient list will be loaded by JS -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="appt-date" class="block text-sm font-medium text-gray-700">Appointment Date</label>
+                                    <input type="datetime-local" id="appt-date" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="appt-reason" class="block text-sm font-medium text-gray-700">Reason for Visit</label>
+                                    <textarea id="appt-reason" rows="3" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                                </div>
+                                <button type="submit"
+                                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    Book Appointment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <!-- Appointment List -->
+                <div class="md:col-span-2">
+                    <div class="bg-white rounded-lg shadow-lg">
+                        <div id="appointment-list-container" class="overflow-x-auto">
+                            <p id="appointment-list-loading" class="text-gray-500 p-6">Loading appointments...</p>
+                            <!-- Appointment table will be built by JS here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PAGE 5: BILLING ===== -->
+        <div id="page-billing" class="page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Billing & Pharmacy</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Add Bill Form -->
+                <div class="md:col-span-1">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Add New Bill</h3>
+                        <form id="add-bill-form">
+                            <div id="bill-error" class="text-red-500 text-sm mb-4 hidden"></div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="bill-patient" class="block text-sm font-medium text-gray-700">Patient</label>
+                                    <select id="bill-patient" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">Select a patient...</option>
+                                        <!-- Patient list will be loaded by JS -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="bill-item" class="block text-sm font-medium text-gray-700">Item/Service</label>
+                                    <input type="text" id="bill-item" placeholder="e.g., Pharmacy, Consultation" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="bill-amount" class="block text-sm font-medium text-gray-700">Amount (Rs)</label>
+                                    <input type="number" id="bill-amount" step="0.01" min="0" placeholder="e.g., 50.00" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <button type="submit"
+                                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    Add Bill
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <!-- All Bills List (Future) -->
+                <div class="md:col-span-2">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                         <h3 class="text-xl font-bold text-gray-800 mb-4">All Recent Bills</h3>
+                        <p class="text-gray-600">A list of all recent bills for all patients would go here. For now, you can see a patient's specific bills in their "View Details" pop-up.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PAGE 6: STAFF MANAGEMENT ===== -->
+        <div id="page-staff" class="page">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Doctor Management</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Add New Staff Form -->
+                <div class="md:col-span-1">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Register New doctor</h3>
+                        <form id="add-staff-form">
+                            <div id="staff-message" class="text-green-500 text-sm mb-4 hidden"></div>
+                            <div id="staff-error" class="text-red-500 text-sm mb-4 hidden"></div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="staff-email" class="block text-sm font-medium text-gray-700">New Doctor Email</label>
+                                    <input type="email" id="staff-email" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label for="staff-password" class="block text-sm font-medium text-gray-700">Temporary Password</label>
+                                    <input type="password" id="staff-password" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <button type="submit"
+                                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    Register Doctor
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <!-- Staff List (Future) -->
+                <div class="md:col-span-2">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                         <h3 class="text-xl font-bold text-gray-800 mb-4">All doctors</h3>
+                        <p class="text-gray-600">A list of all registered staff (doctors, nurses, admins) would go here. This would require a new `GET /api/users` route on the backend (which you can add later!).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PATIENT DETAIL MODAL (Pop-up) ===== -->
+    <div id="patient-detail-modal" class="modal fixed inset-0 bg-gray-600 bg-opacity-75 overflow-y-auto h-full w-full items-center justify-center z-50">
+        <div class="relative mx-auto p-8 border w-full max-w-3xl shadow-lg rounded-md bg-white">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center pb-3 border-b">
+                <h3 id="modal-patient-name" class="text-2xl font-bold text-gray-900">Patient Details</h3>
+                <button id="modal-close-button" class="text-gray-400 hover:text-gray-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Modal Content -->
+            <div id="modal-content-loading" class="text-center p-6">
+                <p class="text-gray-600">Loading details...</p>
+            </div>
+            
+            <div id="modal-content" class="hidden mt-6 max-h-[70vh] overflow-y-auto">
+                <!-- Patient Info -->
+                <div class="grid grid-cols-2 gap-4 text-sm mb-6">
+                    <div>
+                        <strong class="text-gray-600">Gender:</strong>
+                        <span id="modal-patient-gender" class="text-gray-800 ml-2"></span>
+                    </div>
+                    <div>
+                        <strong class="text-gray-600">Date of Birth:</strong>
+                        <span id="modal-patient-dob" class="text-gray-800 ml-2"></span>
+                    </div>
+                    <div>
+                        <strong class="text-gray-600">Phone:</strong>
+                        <span id="modal-patient-phone" class="text-gray-800 ml-2"></span>
+                    </div>
+                </div>
+
+                <!-- Appointments List -->
+                <h4 class="text-xl font-semibold text-gray-800 mb-4">Appointment History</h4>
+                <div id="modal-appointment-list" class="space-y-3">
+                    <!-- Appointments will be loaded here -->
+                </div>
+
+                <!-- Billing History -->
+                <h4 class="text-xl font-semibold text-gray-800 mt-8 mb-4">Billing History</h4>
+                <div id="modal-billing-list" class="space-y-3">
+                    <!-- Billing items will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CONFIRMATION MODAL (Pop-up) ===== -->
+    <div id="confirm-modal" class="modal fixed inset-0 bg-gray-600 bg-opacity-75 overflow-y-auto h-full w-full items-center justify-center z-50">
+        <div class="relative mx-auto p-6 border w-full max-w-md shadow-lg rounded-md bg-white">
+            <h3 id="confirm-modal-title" class="text-lg font-medium text-gray-900">Are you sure?</h3>
+            <div class="mt-2">
+                <p id="confirm-modal-message" class="text-sm text-gray-500">This action cannot be undone.</p>
+            </div>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button id="confirm-modal-cancel" type="button" class="py-2 px-4 bg-white border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Cancel
+                </button>
+                <button id="confirm-modal-confirm" type="button" class="py-2 px-4 bg-red-600 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================================ -->
+    <!-- ===== JAVASCRIPT 'BRAIN' (v3) ===== -->
+    <!-- ================================ -->
+    <script>
+        // This is the "brain" of your new frontend (v3).
+        
+        // --- 1. CONFIGURATION & STATE ---
+        const API_URL = 'http://localhost:5000/api'; 
+        let token = localStorage.getItem('token');
+        let currentPatientList = []; // Cache for patient data
+        let currentEmail = localStorage.getItem('email');
+        let confirmCallback = null; // Store the function to run on "confirm"
+
+        // --- 2. ELEMENT REFERENCES ---
+        // Pages
+        const allPages = document.querySelectorAll('.page');
+        const loginPage = document.getElementById('page-login');
+        const registerPage = document.getElementById('page-register');
+        const patientsPage = document.getElementById('page-patients');
+        const appointmentsPage = document.getElementById('page-appointments');
+        const billingPage = document.getElementById('page-billing');
+        const staffPage = document.getElementById('page-staff'); // <-- NEW
+        
+        // Navbar
+        const navbar = document.getElementById('navbar');
+        const userEmailSpan = document.getElementById('user-email');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+
+        // Forms
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const addPatientForm = document.getElementById('add-patient-form');
+        const bookAppointmentForm = document.getElementById('book-appointment-form');
+        const addBillForm = document.getElementById('add-bill-form'); // <-- NEW
+        const addStaffForm = document.getElementById('add-staff-form'); // <-- NEW
+
+        // Lists
+        const patientListContainer = document.getElementById('patient-list-container');
+        const patientListLoading = document.getElementById('patient-list-loading');
+        const appointmentListContainer = document.getElementById('appointment-list-container');
+        const appointmentListLoading = document.getElementById('appointment-list-loading');
+        
+        // Select Dropdowns
+        const apptPatientSelect = document.getElementById('appt-patient');
+        const billPatientSelect = document.getElementById('bill-patient'); // <-- NEW
+
+        // Patient Detail Modal
+        const patientDetailModal = document.getElementById('patient-detail-modal');
+        const modalCloseButton = document.getElementById('modal-close-button');
+        const modalContent = document.getElementById('modal-content');
+        const modalContentLoading = document.getElementById('modal-content-loading');
+        const modalPatientName = document.getElementById('modal-patient-name');
+        const modalPatientGender = document.getElementById('modal-patient-gender');
+        const modalPatientDob = document.getElementById('modal-patient-dob');
+        const modalPatientPhone = document.getElementById('modal-patient-phone');
+        const modalAppointmentList = document.getElementById('modal-appointment-list');
+        const modalBillingList = document.getElementById('modal-billing-list'); // <-- NEW
+
+        // Confirm Modal
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmModalTitle = document.getElementById('confirm-modal-title');
+        const confirmModalMessage = document.getElementById('confirm-modal-message');
+        const confirmModalCancel = document.getElementById('confirm-modal-cancel');
+        const confirmModalConfirm = document.getElementById('confirm-modal-confirm');
+        
+        // Errors/Messages
+        const loginError = document.getElementById('login-error');
+        const registerMessage = document.getElementById('register-message');
+        const registerError = document.getElementById('register-error');
+        const patientError = document.getElementById('patient-error');
+        const appointmentError = document.getElementById('appointment-error');
+        const billError = document.getElementById('bill-error'); // <-- NEW
+        const staffMessage = document.getElementById('staff-message'); // <-- NEW
+        const staffError = document.getElementById('staff-error'); // <-- NEW
+
+        // --- 3. PAGE NAVIGATION & UI ---
+
+        /** Shows a page and hides all others. This is the core of our "SPA". */
+        function showPage(pageId) {
+            allPages.forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            // Close mobile menu
+            mobileMenu.classList.add('hidden');
+            
+            // Handle logged-in vs logged-out state
+            if (token) {
+                navbar.classList.remove('hidden');
+            } else {
+                navbar.classList.add('hidden');
+            }
+        }
+        
+        /** Shows the custom confirmation modal */
+        function showConfirmModal(title, message, onConfirm) {
+            confirmModalTitle.textContent = title;
+            confirmModalMessage.textContent = message;
+            confirmCallback = onConfirm; // Store the function to run
+            confirmModal.classList.add('active');
+        }
+
+        /** Hides the custom confirmation modal */
+        function hideConfirmModal() {
+            confirmModal.classList.remove('active');
+            confirmCallback = null;
+        }
+
+        /** Handles logout */
+        function handleLogout() {
+            token = null;
+            currentEmail = null;
+            localStorage.removeItem('token');
+            localStorage.removeItem('email');
+            showPage('page-login');
+        }
+
+        /** Formats a date string (e.g., "2025-11-13T10:00:00.000Z") into a nice format */
+        function formatDateTime(isoString) {
+            if (!isoString) return 'N/A';
+            return new Date(isoString).toLocaleString('en-US', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            });
+        }
+        function formatDate(isoString) {
+            if (!isoString) return 'N/A';
+            // Add 'T00:00:00' to avoid timezone issues
+            return new Date(isoString + 'T00:00:00').toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // --- 4. API CALLS & DATA HANDLING ---
+        
+        /** General fetch wrapper to handle auth and errors */
+        async function apiFetch(endpoint, options = {}) {
+            if (token) {
+                options.headers = {
+                    ...options.headers,
+                    'Authorization': `Bearer ${token}`
+                };
+            }
+            
+            if (options.body) {
+                 options.headers = {
+                    ...options.headers,
+                    'Content-Type': 'application/json'
+                 };
+                options.body = JSON.stringify(options.body);
+            }
+
+            const response = await fetch(`${API_URL}${endpoint}`, options);
+
+            if (response.status === 401) {
+                // Unauthorized (token expired or invalid)
+                handleLogout();
+                throw new Error('Unauthorized');
+            }
+            
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'API request failed');
+            }
+            
+            return data;
+        }
+
+        /** Handles the login form submission */
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = loginForm['login-email'].value;
+            const password = loginForm['login-password'].value;
+
+            try {
+                loginError.classList.add('hidden');
+                const data = await apiFetch('/auth/login', {
+                    method: 'POST',
+                    body: { email, password }
+                });
+
+                // --- LOGIN SUCCESS ---
+                token = data.token;
+                currentEmail = email;
+                localStorage.setItem('token', token);
+                localStorage.setItem('email', email);
+                userEmailSpan.textContent = `Logged in as: ${email}`;
+                
+                loginForm.reset();
+                showPage('page-patients'); // Go to Patients page on login
+                
+                // Load all necessary data for the app
+                fetchPatients();
+                fetchAppointments();
+
+            } catch (err) {
+                loginError.textContent = err.message;
+                loginError.classList.remove('hidden');
+            }
+        }
+
+        /** Handles the (public) register form submission */
+        async function handleRegister(e) {
+            e.preventDefault();
+            const email = registerForm['register-email'].value;
+            const password = registerForm['register-password'].value;
+
+            try {
+                registerError.classList.add('hidden');
+                registerMessage.classList.add('hidden');
+                
+                const data = await apiFetch('/auth/register', {
+                    method: 'POST',
+                    body: { email, password }
+                });
+
+                // --- REGISTER SUCCESS ---
+                registerMessage.textContent = 'Registration successful! Please log in.';
+                registerMessage.classList.remove('hidden');
+                registerForm.reset();
+
+            } catch (err) {
+                registerError.textContent = err.message;
+                registerError.classList.remove('hidden');
+            }
+        }
+        
+        /** Handles the (internal) Add Staff form submission */
+        async function handleAddStaff(e) {
+            e.preventDefault();
+            const email = addStaffForm['staff-email'].value;
+            const password = addStaffForm['staff-password'].value;
+
+            try {
+                staffError.classList.add('hidden');
+                staffMessage.classList.add('hidden');
+                
+                // We re-use the same public registration route
+                const data = await apiFetch('/auth/register', {
+                    method: 'POST',
+                    body: { email, password }
+                });
+
+                // --- ADD STAFF SUCCESS ---
+                staffMessage.textContent = 'New staff member registered successfully!';
+                staffMessage.classList.remove('hidden');
+                addStaffForm.reset();
+
+            } catch (err) {
+                staffError.textContent = err.message;
+                staffError.classList.remove('hidden');
+            }
+        }
+
+        /** Fetches all patients and renders the list */
+        async function fetchPatients() {
+            try {
+                patientListLoading.classList.remove('hidden');
+                currentPatientList = await apiFetch('/patients');
+                renderPatientList(currentPatientList);
+                populatePatientDropdowns(currentPatientList);
+            } catch (err) {
+                console.error('Fetch patients error:', err);
+                patientListContainer.innerHTML = '<p class="text-red-500 p-6">Could not load patients.</p>';
+            }
+        }
+        
+        /** Renders the patient list into an HTML table */
+        function renderPatientList(patients) {
+            patientListLoading.classList.add('hidden');
+            patientListContainer.innerHTML = ''; // Clear loading message
+
+            if (patients.length === 0) {
+                patientListContainer.innerHTML = '<p class="text-gray-500 p-6">No patients found. Add one!</p>';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.className = 'min-w-full divide-y divide-gray-200';
+            table.innerHTML = `
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gender</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">DOB</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                </tbody>
+            `;
+            
+            const tbody = table.querySelector('tbody');
+            patients.forEach(patient => {
+                const tr = document.createElement('tr');
+                tr.id = `patient-row-${patient._id}`; // <-- NEW ID
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${patient.firstName} ${patient.lastName}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${patient.gender}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatDate(patient.dateOfBirth)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-4">
+                        <a href="#" class="view-patient-details text-indigo-600 hover:text-indigo-900" data-patient-id="${patient._id}">View</a>
+                        <a href="#" class="delete-patient text-red-600 hover:text-red-900" data-patient-id="${patient._id}" data-patient-name="${patient.firstName} ${patient.lastName}">Delete</a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            patientListContainer.appendChild(table);
+        }
+        
+        /** Fills the "Select Patient" dropdowns */
+        function populatePatientDropdowns(patients) {
+            apptPatientSelect.innerHTML = '<option value="">Select a patient...</option>';
+            billPatientSelect.innerHTML = '<option value="">Select a patient...</option>'; // <-- NEW
+            
+            patients.forEach(patient => {
+                const option = document.createElement('option');
+                option.value = patient._id;
+                option.textContent = `${patient.firstName} ${patient.lastName}`;
+                
+                apptPatientSelect.appendChild(option.cloneNode(true));
+                billPatientSelect.appendChild(option.cloneNode(true)); // <-- NEW
+            });
+        }
+
+        /** Handles adding a new patient */
+        async function handleAddPatient(e) {
+            e.preventDefault();
+            try {
+                patientError.classList.add('hidden');
+                const newPatient = await apiFetch('/patients', {
+                    method: 'POST',
+                    body: {
+                        firstName: addPatientForm['patient-firstName'].value,
+                        lastName: addPatientForm['patient-lastName'].value,
+                        dateOfBirth: addPatientForm['patient-dob'].value,
+                        gender: addPatientForm['patient-gender'].value,
+                        contactPhone: addPatientForm['patient-phone'].value,
+                    }
+                });
+                
+                // --- ADD PATIENT SUCCESS ---
+                addPatientForm.reset();
+                // Add new patient to the top of our lists
+                currentPatientList.unshift(newPatient);
+                renderPatientList(currentPatientList);
+                populatePatientDropdowns(currentPatientList);
+                
+            } catch (err) {
+                patientError.textContent = err.message;
+                patientError.classList.remove('hidden');
+            }
+        }
+        
+        /** Handles deleting a patient */
+        function handleDeletePatientClick(patientId, patientName) {
+            showConfirmModal(
+                `Delete ${patientName}?`,
+                'Are you sure you want to delete this patient? This will also delete all their appointments and billing records.',
+                async () => {
+                    // This is the onConfirm function
+                    try {
+                        await apiFetch(`/patients/${patientId}`, { method: 'DELETE' });
+                        
+                        // Remove from UI
+                        document.getElementById(`patient-row-${patientId}`).remove();
+                        // Remove from cache
+                        currentPatientList = currentPatientList.filter(p => p._id !== patientId);
+                        populatePatientDropdowns(currentPatientList);
+                        
+                        hideConfirmModal();
+                    } catch (err) {
+                        console.error('Delete failed:', err);
+                        hideConfirmModal();
+                        // You could show an error toast here
+                    }
+                }
+            );
+        }
+        
+        /** Fetches all appointments and renders the list */
+        async function fetchAppointments() {
+            try {
+                appointmentListLoading.classList.remove('hidden');
+                const appointments = await apiFetch('/appointments');
+                renderAppointmentList(appointments);
+            } catch (err) {
+                console.error('Fetch appointments error:', err);
+                appointmentListContainer.innerHTML = '<p class="text-red-500 p-6">Could not load appointments.</p>';
+            }
+        }
+
+        /** Renders the appointment list into an HTML table */
+        function renderAppointmentList(appointments) {
+            appointmentListLoading.classList.add('hidden');
+            appointmentListContainer.innerHTML = '';
+
+            if (appointments.length === 0) {
+                appointmentListContainer.innerHTML = '<p class="text-gray-500 p-6">No appointments scheduled.</p>';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.className = 'min-w-full divide-y divide-gray-200';
+            table.innerHTML = `
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                </tbody>
+            `;
+            
+            const tbody = table.querySelector('tbody');
+            appointments.forEach(appt => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${appt.patient?.firstName || 'N/A'} ${appt.patient?.lastName || ''}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${appt.doctor?.email || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatDateTime(appt.appointmentDate)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${appt.reason}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            appointmentListContainer.appendChild(table);
+        }
+
+        /** Handles booking a new appointment */
+        async function handleBookAppointment(e) {
+            e.preventDefault();
+            try {
+                appointmentError.classList.add('hidden');
+                const newAppointment = await apiFetch('/appointments', {
+                    method: 'POST',
+                    body: {
+                        patient: bookAppointmentForm['appt-patient'].value,
+                        appointmentDate: bookAppointmentForm['appt-date'].value,
+                        reason: bookAppointmentForm['appt-reason'].value,
+                    }
+                });
+
+                // --- BOOK APPOINTMENT SUCCESS ---
+                bookAppointmentForm.reset();
+                // We could just add the new one, but fetching all is easier
+                fetchAppointments(); 
+
+            } catch (err) {
+                appointmentError.textContent = err.message;
+                appointmentError.classList.remove('hidden');
+            }
+        }
+        
+        /** Handles adding a new bill */
+        async function handleAddBill(e) {
+            e.preventDefault();
+            try {
+                billError.classList.add('hidden');
+                const newBill = await apiFetch('/billing', {
+                    method: 'POST',
+                    body: {
+                        patient: addBillForm['bill-patient'].value,
+                        item: addBillForm['bill-item'].value,
+                        amount: addBillForm['bill-amount'].value,
+                    }
+                });
+                
+                // --- ADD BILL SUCCESS ---
+                addBillForm.reset();
+                // We could show a success message
+                // We don't need to refresh a list here, as the main list isn't built yet
+                
+            } catch (err) {
+                billError.textContent = err.message;
+                billError.classList.remove('hidden');
+            }
+        }
+
+        /** Handles clicking "View Details" on a patient */
+        async function handleViewPatientDetails(patientId) {
+            patientDetailModal.classList.add('active');
+            modalContent.classList.add('hidden');
+            modalContentLoading.classList.remove('hidden');
+            modalBillingList.innerHTML = ''; // Clear old data
+
+            try {
+                // Perform API calls in parallel
+                const [patientData, appointmentsData, billingData] = await Promise.all([
+                    apiFetch(`/patients/${patientId}`),
+                    apiFetch(`/appointments/patient/${patientId}`),
+                    apiFetch(`/billing/patient/${patientId}`) // <-- NEW
+                ]);
+
+                // Populate modal with patient info
+                modalPatientName.textContent = `${patientData.firstName} ${patientData.lastName}`;
+                modalPatientGender.textContent = patientData.gender;
+                modalPatientDob.textContent = formatDate(patientData.dateOfBirth);
+                modalPatientPhone.textContent = patientData.contactPhone || 'N/A';
+
+                // Populate modal with appointments
+                modalAppointmentList.innerHTML = '';
+                if (appointmentsData.length === 0) {
+                    modalAppointmentList.innerHTML = '<p class="text-gray-500 text-sm">No appointment history for this patient.</p>';
+                } else {
+                    appointmentsData.forEach(appt => {
+                        const apptEl = document.createElement('div');
+                        apptEl.className = 'p-3 bg-gray-50 rounded-md border';
+                        apptEl.innerHTML = `
+                            <p class="font-semibold text-gray-700">${formatDateTime(appt.appointmentDate)}</p>
+                            <p class="text-sm text-gray-600">With: ${appt.doctor.email}</p>
+                            <p class="text-sm text-gray-600">Reason: ${appt.reason}</p>
+                        `;
+                        modalAppointmentList.appendChild(apptEl);
+                    });
+                }
+                
+                // Populate modal with billing
+                modalBillingList.innerHTML = '';
+                if (billingData.length === 0) {
+                    modalBillingList.innerHTML = '<p class="text-gray-500 text-sm">No billing history for this patient.</p>';
+                } else {
+                    let totalBill = 0;
+                    billingData.forEach(bill => {
+                        const billEl = document.createElement('div');
+                        billEl.className = 'p-3 bg-gray-50 rounded-md border flex justify-between items-center';
+                        billEl.innerHTML = `
+                            <div>
+                                <p class="font-semibold text-gray-700">${bill.item}</p>
+                                <p class="text-sm text-gray-600">Date: ${formatDate(bill.createdAt.split('T')[0])}</p>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-gray-800">$${bill.amount.toFixed(2)}</span>
+                                <span class="text-xs ml-2 px-2 py-0.5 rounded-full ${bill.status === 'Paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">${bill.status}</span>
+                            </div>
+                        `;
+                        modalBillingList.appendChild(billEl);
+                        if(bill.status === 'Pending') {
+                            totalBill += bill.amount;
+                        }
+                    });
+                    // Add total
+                    const totalEl = document.createElement('div');
+                    totalEl.className = 'mt-4 pt-4 border-t flex justify-end';
+                    totalEl.innerHTML = `
+                        <span class="text-lg font-bold text-gray-800">Total Pending: $${totalBill.toFixed(2)}</span>
+                    `;
+                    modalBillingList.appendChild(totalEl);
+                }
+                
+                // Show the content
+                modalContentLoading.classList.add('hidden');
+                modalContent.classList.remove('hidden');
+
+            } catch (err) {
+                console.error('Failed to load patient details:', err);
+                modalContentLoading.innerHTML = '<p class="text-red-500">Could not load details.</p>';
+            }
+        }
+
+        // --- 5. EVENT LISTENERS & INITIALIZATION ---
+
+        function init() {
+            // Forms
+            loginForm.addEventListener('submit', handleLogin);
+            registerForm.addEventListener('submit', handleRegister);
+            addPatientForm.addEventListener('submit', handleAddPatient);
+            bookAppointmentForm.addEventListener('submit', handleBookAppointment);
+            addBillForm.addEventListener('submit', handleAddBill); // <-- NEW
+            addStaffForm.addEventListener('submit', handleAddStaff); // <-- NEW
+
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.getAttribute('data-page');
+                    if (pageId) showPage(pageId);
+                });
+            });
+
+            // Logout
+            document.getElementById('logout-button').addEventListener('click', handleLogout);
+            document.getElementById('logout-button-mobile').addEventListener('click', handleLogout);
+
+            // Patient Detail Modal
+            modalCloseButton.addEventListener('click', () => {
+                patientDetailModal.classList.remove('active');
+            });
+            
+            // Confirm Modal
+            confirmModalCancel.addEventListener('click', hideConfirmModal);
+            confirmModalConfirm.addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') {
+                    confirmCallback(); // Run the stored function
+                }
+            });
+
+            // Event Delegation for dynamic buttons (Delete and View)
+            document.body.addEventListener('click', (e) => {
+                const targetLink = e.target.closest('a'); // Find the link that was clicked
+                if (!targetLink) return; // Exit if the click wasn't on a link
+
+                if (targetLink.classList.contains('view-patient-details')) {
+                    e.preventDefault();
+                    const id = targetLink.getAttribute('data-patient-id');
+                    handleViewPatientDetails(id);
+                }
+                
+                if (targetLink.classList.contains('delete-patient')) {
+                    e.preventDefault();
+                    // --- THIS IS THE FIX ---
+                    // The typo e..getAttribute is now e.target.getAttribute
+                    const id = targetLink.getAttribute('data-patient-id');
+                    const name = targetLink.getAttribute('data-patient-name');
+                    handleDeletePatientClick(id, name);
+                }
+            });
+
+            // --- Initial Page Load ---
+            if (token) {
+                userEmailSpan.textContent = `Logged in as: ${currentEmail}`;
+                showPage('page-patients'); // Start on Patients page
+                // Load all data
+                fetchPatients();
+                fetchAppointments();
+            } else {
+                showPage('page-login');
+            }
+        }
+
+        // Run the init function when the page is ready
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
